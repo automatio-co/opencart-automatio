@@ -1,0 +1,26 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end"><a href="{{ settings }}" data-bs-toggle="tooltip" title="{{ button_settings }}" class="btn btn-light"><i class="fa-solid fa-gear"></i></a></div>
+      <h1>{{ title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-body">
+        {% if desk %}
+          <div data-automatio-desk data-draft="1" data-url="{{ desk }}"></div>
+        {% else %}
+          <p>{{ text_no_key }} <a href="{{ settings }}">{{ button_settings }}</a></p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

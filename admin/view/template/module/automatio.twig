@@ -1,0 +1,45 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_settings }}</div>
+      <div class="card-body">
+        <p>{{ text_help_sent }} <a href="https://automatio.ai/privacy" target="_blank" rel="noopener">{{ text_privacy }}</a></p>
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label for="input-key" class="col-sm-2 col-form-label">{{ entry_key }}</label>
+            <div class="col-sm-10">
+              <input type="password" name="module_automatio_key" value="" placeholder="{{ has_key ? text_key_saved : 'aut_...' }}" id="input-key" class="form-control" autocomplete="new-password"/>
+              <div id="error-key" class="invalid-feedback"></div>
+              <div class="form-text">{{ text_help_key }} <a href="https://automatio.ai/integrations?tab=api-keys" target="_blank" rel="noopener">{{ text_make_key }}</a></div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="module_automatio_status" value="0"/>
+                <input type="checkbox" name="module_automatio_status" value="1" id="input-status" class="form-check-input"{% if module_automatio_status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

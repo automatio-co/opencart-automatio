@@ -1,0 +1,56 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  opencart:
+    name: OpenCart ${{ matrix.opencart }} on PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { opencart: "4.1.0.0", php: "8.1" }
+          - { opencart: "4.1.0.4", php: "8.4" }
+    env:
+      AUTOMATIO_BASE_URL: http://127.0.0.1:8099/api/v1
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: extension
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli, mbstring, gd, curl, zip, openssl
+      - name: Build the zip
+        run: cd extension && git archive --format=zip -o ../automatio.ocmod.zip HEAD
+      - name: Install OpenCart
+        run: |
+          sudo systemctl start mysql
+          mysql -uroot -proot -e "CREATE DATABASE oc CHARACTER SET utf8mb4"
+          gh release download ${{ matrix.opencart }} -R opencart/opencart -p "opencart-*.zip"
+          unzip -q opencart-*.zip -d shop
+          cd "$(dirname "$(find shop -name cli_install.php | head -1)")/.."
+          pwd > "$GITHUB_WORKSPACE/root"
+          touch config.php admin/config.php
+          php install/cli_install.php install --username admin --password Automatio-demo-1 --email ana@example.com --http_server http://127.0.0.1:8014/ --language en-gb --db_driver mysqli --db_hostname 127.0.0.1 --db_username root --db_password root --db_database oc --db_port 3306 --db_prefix oc_
+          mv install ../install.done
+      - name: The extension in a real browser
+        run: |
+          (node extension/tests/fake-api.mjs > api.log 2>&1 &)
+          (PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8014 -t "$(cat root)" > serve.log 2>&1 &)
+          sleep 2
+          mkdir browser && cp extension/tests/browser.mjs browser && cd browser
+          npm init -y > /dev/null && npm install playwright@1 && npx playwright install --with-deps chromium
+          node browser.mjs ../automatio.ocmod.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.opencart }}
+          path: |
+            browser/shots
+            serve.log
