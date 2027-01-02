@@ -12,7 +12,7 @@ namespace Automatio;
  */
 class Client
 {
-    public const VERSION = '1.1.0';
+    public const VERSION = '1.1.1';
     public const BASE_URL = 'https://automatio.ai/api/v1';
     public const KEYS_URL = 'https://automatio.ai/integrations?tab=api-keys';
 
